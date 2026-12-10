@@ -8,7 +8,6 @@ import { AnimatePresence, motion } from "framer-motion";
 const ITEMS: { id: string; label: string }[] = [
   { id: "mission", label: "Mission" },
   { id: "ventures", label: "Ventures" },
-  { id: "investing", label: "Investing" },
   { id: "now", label: "In Motion" },
   { id: "story", label: "Story" },
   { id: "life", label: "Life" },

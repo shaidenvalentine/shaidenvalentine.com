@@ -1,7 +1,6 @@
 import { Hero } from "@/components/sections/Hero";
 import { Mission } from "@/components/sections/Mission";
 import { Ventures } from "@/components/sections/Ventures";
-import { Investing } from "@/components/sections/Investing";
 import { Press } from "@/components/sections/Press";
 import { Now } from "@/components/sections/Now";
 import { Story } from "@/components/sections/Story";
@@ -31,7 +30,6 @@ export default function Home() {
 
       {/* Work — what I'm building and moving on now */}
       <Ventures />
-      <Investing />
       <Press />
       <Now />
 
