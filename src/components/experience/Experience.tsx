@@ -25,6 +25,8 @@ class WorldBoundary extends Component<{children:ReactNode;onFail:()=>void},{fail
 export default function Experience(){
   const [entered,setEntered]=useState(false);
   const [sound,setSound]=useState(false);
+  const [volume,setVolume]=useState(.65);
+  const [audioLoading,setAudioLoading]=useState(false);
   const [reduced,setReduced]=useState(false);
   const [paused,setPaused]=useState(false);
   const [hidden,setHidden]=useState(false);
@@ -52,11 +54,13 @@ export default function Experience(){
   const onFail=useCallback(()=>{setFailed(true);setSimple(true);},[]);
   const toggleSound=async()=>{
     const next=!sound;
-    try{await audio.current?.setEnabled(next);setSound(next);if(next)audio.current?.play("open");}catch{setSound(false);}
+    setAudioLoading(next);
+    try{await audio.current?.setEnabled(next);setSound(next);if(next)audio.current?.play("open");}catch{setSound(false);}finally{setAudioLoading(false);}
   };
   const enter=async()=>{
     setEntered(true);
-    try{await audio.current?.setEnabled(true);setSound(true);audio.current?.play("enter");}catch{setSound(false);}
+    setAudioLoading(true);
+    try{await audio.current?.setEnabled(true);setSound(true);audio.current?.play("enter");}catch{setSound(false);}finally{setAudioLoading(false);}
   };
   const select=useCallback((id:Destination)=>{
     lastTrigger.current=document.activeElement as HTMLElement;
@@ -71,7 +75,8 @@ export default function Experience(){
       <button className="wordmark" onClick={()=>{setSelected(null);setEntered(false);setReset(r=>r+1);}} aria-label="Return to welcome">shaiden<span>valentine</span><i>✳</i></button>
       <div className="header-actions">
         <button className="plain-button about-link" onClick={()=>select("about")}>Meet Shaiden <span>↗</span></button>
-        <button className="sound-button" onClick={toggleSound} aria-label={sound?"Mute sound":"Enable sound"} aria-pressed={sound}><span className={`sound-bars ${sound?"playing":""}`} aria-hidden="true"><i/><i/><i/><i/></span><span>Sound {sound?"on":"off"}</span></button>
+        <button className="sound-button" onClick={toggleSound} disabled={audioLoading} aria-label={sound?"Mute sound":"Enable sound"} aria-pressed={sound}><span className={`sound-bars ${sound?"playing":""}`} aria-hidden="true"><i/><i/><i/><i/></span><span>{audioLoading?"Loading sound…":`Sound ${sound?"on":"off"}`}</span></button>
+        {sound&&<label className="sound-volume">Volume<input aria-label="Sound volume" type="range" min="0" max="100" value={Math.round(volume*100)} onChange={e=>{const level=Number(e.target.value)/100;setVolume(level);audio.current?.setVolume(level);}}/></label>}
       </div>
     </header>
     {!simple&&<section className="world-canvas" aria-label="Interactive floating Bali sanctuary. Drag to rotate, scroll or pinch to zoom. Use the destination menu to explore." tabIndex={0} onKeyDown={e=>{if(e.key==="Home"){setReset(r=>r+1);e.preventDefault();}}}>

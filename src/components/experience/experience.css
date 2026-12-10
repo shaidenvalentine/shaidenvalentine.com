@@ -32,3 +32,5 @@
 @media(max-height:500px) and (orientation:landscape){
  .has-entered .world-intro{top:65px}.has-entered .world-intro h1{font-size:22px}.has-entered .world-canvas{inset:8% -4% 12% -4%}
 }
+
+.sound-volume{display:flex;align-items:center;gap:8px;font-size:10px;color:#a3b8b2}.sound-volume input{width:70px;accent-color:#b6e8d1;min-height:32px}.sound-button:disabled{cursor:wait}@media(max-width:700px){.sound-volume{position:absolute;right:22px;top:64px;font-size:9px}.sound-volume input{width:72px;min-height:24px}}
