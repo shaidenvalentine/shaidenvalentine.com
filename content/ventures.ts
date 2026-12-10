@@ -40,13 +40,4 @@ export const ventures: Venture[] = [
     href: "https://findyourplace.app",
     accent: "#8A6A3A",
   },
-  {
-    id: "pristinebali",
-    name: "Pristine Bali",
-    blurb:
-      "A movement that funds verified cleanups across Bali — every dollar pulls about three kilograms of trash from its beaches, rivers, and roadsides. Local crews, real-time impact, no charity theater.",
-    status: "Just getting started",
-    href: "https://pristine-zeta.vercel.app",
-    accent: "#1F4A50",
-  },
 ];

@@ -38,7 +38,7 @@ export function Newsletter() {
         intent="Follow along — newsletter"
         eyebrow="Follow along"
         headline="Get on the list"
-        blurb="Follow what I'm building, backing, and learning in real time. Occasional notes — I only send when there's something real to share."
+        blurb="Follow what I'm building and learning in real time. Occasional notes — I only send when there's something real to share."
         submitLabel="Subscribe"
       />
     </Section>

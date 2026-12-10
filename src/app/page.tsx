@@ -9,7 +9,6 @@ import { Ethos } from "@/components/sections/Ethos";
 import { Life } from "@/components/sections/Life";
 import { Coaching } from "@/components/sections/Coaching";
 import { Course } from "@/components/sections/Course";
-import { WorkWithMe } from "@/components/sections/WorkWithMe";
 import { Newsletter } from "@/components/sections/Newsletter";
 import { Shop } from "@/components/sections/Shop";
 import { Feedback } from "@/components/sections/Feedback";
@@ -30,7 +29,7 @@ export default function Home() {
       {/* Mission stays visible — it's the spine */}
       <Mission />
 
-      {/* Work — what I'm building, backing, and moving on now */}
+      {/* Work — what I'm building and moving on now */}
       <Ventures />
       <Investing />
       <Press />
@@ -72,16 +71,6 @@ export default function Home() {
       <Course />
 
       {/* Take action — these are the conversion surfaces */}
-      <Collapsible
-        id="work"
-        eyebrow="Work with me"
-        index="10 — Collaborate"
-        headline="Want to build together?"
-        preview="If you have a skill set, a network, or capital that moves one of my projects forward — or a pitch I should hear — open this and make the case."
-      >
-        <WorkWithMe bare />
-      </Collapsible>
-
       <Newsletter />
       <Shop />
 

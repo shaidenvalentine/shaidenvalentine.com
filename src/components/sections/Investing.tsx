@@ -1,6 +1,5 @@
 "use client";
 
-import { track } from "@vercel/analytics";
 import { investing } from "@content/investing";
 import { Section } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
@@ -12,13 +11,6 @@ export function Investing() {
         <Reveal>
           <h2 className="display-2 max-w-[14ch]">{investing.headline}</h2>
           <p className="body-lg mt-16 max-w-[46ch] text-[var(--color-ink-muted)]">{investing.sub}</p>
-          <a
-            href={investing.ctaHref}
-            onClick={() => track("pitch_cta")}
-            className="mt-8 inline-flex items-center justify-center rounded-full bg-[var(--color-brass)] px-7 py-3 text-sm font-medium tracking-wide text-[var(--color-bg)] transition hover:brightness-110"
-          >
-            {investing.ctaLabel}
-          </a>
         </Reveal>
 
         <Reveal delay={0.1}>

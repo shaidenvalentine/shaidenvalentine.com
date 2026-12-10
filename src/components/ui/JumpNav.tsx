@@ -12,7 +12,7 @@ const ITEMS: { id: string; label: string }[] = [
   { id: "now", label: "In Motion" },
   { id: "story", label: "Story" },
   { id: "life", label: "Life" },
-  { id: "coaching", label: "Work With Me" },
+  { id: "coaching", label: "Coaching" },
   { id: "shop", label: "Shop" },
   { id: "connect", label: "Connect" },
 ];
