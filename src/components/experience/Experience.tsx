@@ -5,7 +5,7 @@ import { Component, useCallback, useEffect, useRef, useState, type ReactNode } f
 import { ventures } from "@content/ventures";
 import { ethos } from "@content/personal";
 import { SanctuarySound } from "./sound";
-import type { Destination } from "./World";
+import { sites, type Destination } from "./destinations";
 import "./experience.css";
 
 const World = dynamic(() => import("./World"), { ssr: false, loading: () => <div className="world-loading"><span />Growing a little universe…</div> });
@@ -35,6 +35,8 @@ export default function Experience(){
   const [simple,setSimple]=useState(false);
   const [selected,setSelected]=useState<Destination|null>(null);
   const [reset,setReset]=useState(0);
+  const [focus,setFocus]=useState<Exclude<Destination,"about">|null>(null);
+  const [travelling,setTravelling]=useState(false);
   const [visited,setVisited]=useState<Destination[]>([]);
   const audio=useRef<SanctuarySound|null>(null);
   const dialog=useRef<HTMLDialogElement>(null);
@@ -64,43 +66,52 @@ export default function Experience(){
   };
   const select=useCallback((id:Destination)=>{
     lastTrigger.current=document.activeElement as HTMLElement;
-    setEntered(true);setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);audio.current?.discover(id);
-  },[]);
+    setEntered(true);setVisited(v=>v.includes(id)?v:[...v,id]);audio.current?.discover(id);
+    if(id==="about"||simple||focus===id){setSelected(id);return;}
+    setTravelling(true);setFocus(id);
+  },[simple,focus]);
+  const arrive=useCallback(()=>setTravelling(false),[]);
+  const overview=()=>{setFocus(null);setTravelling(false);setReset(r=>r+1);};
   const close=()=>{setSelected(null);audio.current?.play("close");requestAnimationFrame(()=>lastTrigger.current?.focus());};
   const move=useCallback(()=>{if(performance.now()-lastMove.current>1500){audio.current?.play("move");lastMove.current=performance.now();}},[]);
   const venture=ventures.find(v=>v.id===selected);
-  return <main className={`sanctuary ${entered?"has-entered":""} ${simple?"is-simple":""}`} data-lenis-prevent>
+  return <main className={`sanctuary ${focus?"has-destination":""} ${entered?"has-entered":""} ${simple?"is-simple":""}`} data-lenis-prevent>
     <div className="cosmic-haze" aria-hidden="true"/>
     <header className="world-header">
-      <button className="wordmark" onClick={()=>{setSelected(null);setEntered(false);setReset(r=>r+1);}} aria-label="Return to welcome">shaiden<span>valentine</span><i>✳</i></button>
+      <button className="wordmark" onClick={()=>{setSelected(null);setEntered(false);overview();}} aria-label="Return to welcome">shaiden<span>valentine</span><i>✳</i></button>
       <div className="header-actions">
         <button className="plain-button about-link" onClick={()=>select("about")}>Meet Shaiden <span>↗</span></button>
         <button className="sound-button" onClick={toggleSound} disabled={audioLoading} aria-label={sound?"Mute sound":"Enable sound"} aria-pressed={sound}><span className={`sound-bars ${sound?"playing":""}`} aria-hidden="true"><i/><i/><i/><i/></span><span>{audioLoading?"Loading sound…":`Sound ${sound?"on":"off"}`}</span></button>
         {sound&&<label className="sound-volume">Volume<input aria-label="Sound volume" type="range" min="0" max="100" value={Math.round(volume*100)} onChange={e=>{const level=Number(e.target.value)/100;setVolume(level);audio.current?.setVolume(level);}}/></label>}
       </div>
     </header>
-    {!simple&&<section className="world-canvas" aria-label="Interactive floating Bali sanctuary. Drag to rotate, scroll or pinch to zoom. Use the destination menu to explore." tabIndex={0} onKeyDown={e=>{if(e.key==="Home"){setReset(r=>r+1);e.preventDefault();}}}>
-      <WorldBoundary onFail={onFail}><World reduced={reduced} paused={paused||hidden||!!selected} reset={reset} onSelect={select} onMove={move} onReady={onReady}/></WorldBoundary>
+    {!simple&&<section className="world-canvas" aria-label="Interactive tropical planet. Drag to orbit, scroll or pinch to zoom. Choose a destination to travel there." tabIndex={0} onKeyDown={e=>{if(e.key==="Home"){overview();e.preventDefault();}}}>
+      <WorldBoundary onFail={onFail}><World reduced={reduced} paused={paused||hidden||!!selected} reset={reset} focus={focus} onArrive={arrive} onSelect={select} onMove={move} onReady={onReady}/></WorldBoundary>
     </section>}
     <div className="world-intro">
-      <p className="world-eyebrow"><span/> A LITTLE WORLD BY SHAIDEN</p>
-      <h1>{entered?<>Follow your <em>curiosity.</em></>:<>The future <br/>is yours <br/>to <em>play.</em></>}</h1>
+      <p className="world-eyebrow"><span/> SHAIDEN’S WORLD · 01</p>
+      <h1>{entered?<>A life without <em>limits.</em></>:<>A world of<br/><em>possibility.</em></>}</h1>
       <p className="world-description">Futurist. Builder. Curious human.<br/>Exploring what life could be.<br/>Then bringing it to life.</p>
       {!entered&&<button className="enter-button" onClick={enter}>Enter the world <span>↗</span><small>WITH SOUND</small></button>}
       {entered&&<button className="intro-about" onClick={()=>select("about")}>A little about me <span>↗</span></button>}
     </div>
-    {!simple&&<div className="scene-caption"><span className="caption-line"/><span>THE SANCTUARY</span><small>BALI, IN ANOTHER DIMENSION</small></div>}
+    {!simple&&<div className="scene-caption"><span className="caption-line"/><span>YOUR NEXT CHAPTER IS OUT THERE</span><small>EXPLORE THE PLANET</small></div>}
     {simple&&<section className="simple-intro" aria-label="Simple view"><p>{failed?"The 3D world couldn’t open on this device. Everything is still here to explore.":"All the ideas. A quieter way to explore."}</p><button className="plain-button" onClick={()=>select("about")}>Meet Shaiden ↗</button></section>}
+    {focus&&!simple&&<section className="arrival-card" aria-label={`${sites[focus].label} destination`} aria-live="polite">
+      <div><p className="world-eyebrow">{travelling?"TRAVELLING TO":"YOU’VE ARRIVED"}</p><h2>{sites[focus].label}</h2><p>{sites[focus].caption}</p></div>
+      <button className="arrival-discover" onClick={()=>{lastTrigger.current=document.activeElement as HTMLElement;setSelected(focus);audio.current?.discover(focus);}}>Discover {sites[focus].label} <span>↗</span></button>
+      <button className="arrival-overview" onClick={overview} aria-label="Return to the whole planet">← Whole planet</button>
+    </section>}
     <div className="world-bottom">
       <div className="exploration-tools">
-        <p>{simple?"CHOOSE A PLACE TO BEGIN":ready?"DRAG TO EXPLORE · PINCH OR SCROLL TO ZOOM":"YOUR WORLD IS LOADING"}</p>
+        <p>{simple?"CHOOSE A PLACE TO BEGIN":ready?"DRAG TO ORBIT · CHOOSE A PLACE TO TRAVEL":"YOUR WORLD IS LOADING"}</p>
         <div>
-          {!simple&&<><button onClick={()=>{setReset(r=>r+1);audio.current?.play("close");}} aria-label="Reset camera">↺ <span>Reset view</span></button><button onClick={()=>setPaused(v=>!v)} aria-pressed={paused||reduced} disabled={reduced}>{paused||reduced?"▷":"Ⅱ"} <span>{paused||reduced?"Motion paused":"Pause motion"}</span></button></>}
+          {!simple&&<><button onClick={()=>{overview();audio.current?.play("close");}} aria-label="Reset camera">↺ <span>Whole planet</span></button><button onClick={()=>setPaused(v=>!v)} aria-pressed={paused||reduced} disabled={reduced}>{paused||reduced?"▷":"Ⅱ"} <span>{paused||reduced?"Motion paused":"Pause motion"}</span></button></>}
           <button onClick={()=>setSimple(v=>!v)}>{simple?"◈ 3D view":"☷ Simple view"}</button>
         </div>
       </div>
       <nav className="destination-nav" aria-label="Explore this world">
-        {destinations.map((d,i)=><button key={d.id} onClick={()=>select(d.id)} className={visited.includes(d.id)?"visited":""}><span className="destination-icon">{d.icon}</span><span><small>0{i+1} {visited.includes(d.id)?"· EXPLORED":""}</small><strong>{d.label}</strong><em>{d.subtitle}</em></span><b>↗</b></button>)}
+        {destinations.map((d,i)=><button key={d.id} onClick={()=>select(d.id)} aria-current={focus===d.id?"location":undefined} className={`${visited.includes(d.id)?"visited":""} ${focus===d.id?"active":""}`}><span className="destination-icon">{d.icon}</span><span><small>0{i+1} {visited.includes(d.id)?"· EXPLORED":""}</small><strong>{d.label}</strong><em>{d.subtitle}</em></span><b>↗</b></button>)}
       </nav>
       <footer className="world-footer"><span>AN OPEN WORLD. AN OPEN MIND.</span><span>MADE OF CURIOSITY <i>✧</i> ROOTED IN BALI</span><button onClick={()=>select("about")}>About & connect ↗</button></footer>
     </div>
@@ -131,7 +142,7 @@ export default function Experience(){
           <a className="panel-cta" href="https://findyourplace.app" target="_blank" rel="noopener noreferrer">Find your place in the world <span>↗</span></a>
           <div className="connect-links"><a href="https://instagram.com/shaiden" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="/">Explore the full site ↗</a></div>
         </>}
-        <button className="back-to-world" onClick={close}>← Back to the sanctuary</button>
+        <button className="back-to-world" onClick={close}>← Back to the world</button>
       </article>
     </dialog>
   </main>;
