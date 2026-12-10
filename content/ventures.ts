@@ -5,15 +5,6 @@ import type { Venture } from "./types";
 // Display order is the array order.
 export const ventures: Venture[] = [
   {
-    id: "elysium",
-    name: "Elysium",
-    blurb:
-      "A fully-staffed luxury co-living villa in Bali — nine suites, designed as an environment, not a rental.",
-    status: "Land acquired · design phase · opens 2028",
-    href: "https://elysium.house",
-    accent: "#7A6647",
-  },
-  {
     id: "orbit",
     name: "Orbit",
     blurb:
@@ -21,6 +12,15 @@ export const ventures: Venture[] = [
     status: "TestFlight live · onboarding early users",
     href: "https://orbitdating.ai",
     accent: "#C9A874",
+  },
+  {
+    id: "elysium",
+    name: "Elysium",
+    blurb:
+      "A fully-staffed luxury co-living villa in Bali — nine suites, designed as an environment, not a rental.",
+    status: "Land acquired · design phase · opens 2028",
+    href: "https://elysium.house",
+    accent: "#7A6647",
   },
   {
     id: "mothership",
